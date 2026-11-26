@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+:root {
+  --yp-yellow: #ffce00;
+  --yp-yellow-hover: #e6b800;
+  --yp-dark: #222222;
+}
+
+body {
+  font-family: Helvetica, Arial, sans-serif;
+  color: #222222;
+  background-color: #f8f9fa;
+}
+
+.contact-blur {
+  filter: blur(5px);
+  user-select: none;
+  pointer-events: none;
+}
