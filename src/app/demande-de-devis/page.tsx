@@ -1,21 +1,15 @@
-import type { Metadata } from 'next';
-import { SubmissionForm } from '@/components/SubmissionForm';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Demande de devis — Quartier des Hôpitaux',
-  description: 'Recevez des devis gratuits auprès des professionnels de Casablanca et du Quartier des Hôpitaux.',
-};
+export const revalidate = 86400;
 
-export default function DemandeDevisPage() {
-  return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900">Demande de devis</h1>
-      <p className="mt-2 text-slate-600">
-        Décrivez votre besoin et recevez rapidement une réponse de professionnels qualifiés.
-      </p>
-      <div className="mt-8">
-        <SubmissionForm endpoint="/demandes-devis" title="Votre demande de devis" />
-      </div>
-    </div>
-  );
+// DÉSACTIVÉ — pas de demande de devis pour l'instant
+export default function DemandeDeDevisPage() {
+  redirect("https://wa.me/212661934524?text=Bonjour,%20j'ai%20une%20question%20concernant%20l'annuaire%20du%20Quartier%20des%20H%C3%B4pitaux.");
 }
+
+/*
+// CODE INITIAL DU FORMULAIRE DE DEMANDE DE DEVIS (DÉSACTIVÉ)
+// Pour réactiver ultérieurement :
+// import { useState } from 'react';
+// ...
+*/

@@ -1,15 +1,43 @@
+// src/app/conditions-utilisation/page.tsx
 import type { Metadata } from 'next';
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
-  title: 'Conditions générales d’utilisation — Annuaire Quartier des Hôpitaux',
+  title: 'Conditions d’Utilisation – Quartier des Hôpitaux Annuaire',
 };
 
 export default function ConditionsUtilisationPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-4 text-slate-700">
-      <h1 className="text-3xl font-extrabold text-slate-900">Conditions d&apos;utilisation</h1>
-      <p>L&apos;accès et l&apos;utilisation de l&apos;annuaire du Quartier des Hôpitaux impliquent l&apos;acceptation pleine et entière des présentes conditions générales.</p>
-      <p>Toute extraction automatisée massive (scraping) des données de l&apos;annuaire sans autorisation écrite préalable est strictement interdite.</p>
-    </div>
+    <>
+      <div className="sub_header_in sticky_header">
+        <div className="container">
+          <h1>📜 Conditions Générales d&apos;Utilisation</h1>
+        </div>
+      </div>
+
+      <main>
+        <div className="container margin_60_35">
+          <div className="row justify-content-center">
+            <div className="col-lg-8" style={{ lineHeight: 1.8 }}>
+              <h4>1. Accès au service</h4>
+              <p>
+                L&apos;annuaire du Quartier des Hôpitaux est un service gratuit permettant la consultation des coordonnées des professionnels et commerces.
+              </p>
+
+              <h4 className="mt-4">2. Validation et modération</h4>
+              <p>
+                Toute fiche ajoutée ou avis déposé est contrôlé et modéré préalablement par l&apos;équipe du site pour garantir la fiabilité des informations locales.
+              </p>
+
+              <h4 className="mt-4">3. Responsabilité</h4>
+              <p>
+                Les informations fournies sont indicatives. Nous recommandons de contacter directement les praticiens pour confirmer les disponibilités.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </>
   );
 }

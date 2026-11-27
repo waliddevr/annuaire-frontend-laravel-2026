@@ -1,44 +1,65 @@
-import type { MetadataRoute } from 'next';
-import { getSitemapData } from '@/lib/api';
+// src/app/sitemap.ts
+// Plan du site XML officiel pour le Quartier des Hôpitaux, Casablanca (https://quartierdeshopitaux.ma)
+// Stratégie anti-cannibalisation : uniquement les URLs canoniques officielles
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://quartierdeshopitaux.ma';
+import { MetadataRoute } from 'next';
+import { prisma } from '@/lib/db';
+import { SHOW_DEMO_DATA } from '@/config/site';
+import { SEO_CATEGORIES, CANONICAL_DOMAIN } from '@/config/seoCategories';
+import { getAllBlogArticles } from '@/data/blogArticles';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes = [
-    '',
-    '/annuaire',
-    '/quartier-des-hopitaux',
-    '/sante',
-    '/sante/cliniques',
-    '/sante/medecins',
-    '/sante/pharmacies',
-    '/sante/laboratoires',
-    '/sante/urgences',
-    '/pharmacies-de-garde',
-    '/actualites',
-    '/blog',
-    '/agenda',
-    '/ajouter-entreprise',
-    '/demande-de-devis',
-    '/contact',
-    '/espace-pro',
-    '/offres-professionnels',
-    '/villes',
-    '/a-propos',
-  ].map((route) => ({
-    url: `${BASE_URL}${route}`,
+  const baseUrl = CANONICAL_DOMAIN;
+
+  // 1. Routes statiques canoniques
+  const staticRoutes: MetadataRoute.Sitemap = [
+    { url: `${baseUrl}`, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/annuaire`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+    { url: `${baseUrl}/pharmacies-de-garde`, lastModified: new Date(), changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${baseUrl}/activites`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${baseUrl}/recherche`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${baseUrl}/offres-professionnels`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+  ];
+
+  // 2. Les 12 Hubs de Catégories Canoniques
+  const categoryHubRoutes: MetadataRoute.Sitemap = Object.keys(SEO_CATEGORIES).map((catSlug) => ({
+    url: `${baseUrl}/quartier-des-hopitaux/${catSlug}`,
     lastModified: new Date(),
+    changeFrequency: 'daily',
+    priority: 0.9,
   }));
 
-  const dynamic = await getSitemapData();
-  const categoryRoutes = (dynamic?.categories || []).map((c: { slug: string }) => ({
-    url: `${BASE_URL}/annuaire/${c.slug}`,
-    lastModified: new Date(),
-  }));
-  const ficheRoutes = (dynamic?.fiches || []).map((f: { slug: string; updated_at?: string }) => ({
-    url: `${BASE_URL}/fiche/${f.slug}`,
-    lastModified: f.updated_at ? new Date(f.updated_at) : new Date(),
+  // 3. Les 4 Articles de Blog Nationaux
+  const blogArticles = getAllBlogArticles();
+  const blogRoutes: MetadataRoute.Sitemap = blogArticles.map((article) => ({
+    url: `${baseUrl}/blog/${article.slug}`,
+    lastModified: new Date(article.updatedAt),
+    changeFrequency: 'weekly',
+    priority: 0.8,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...ficheRoutes];
+  // 4. Fiches entreprises actives publiées dans le Quartier des Hôpitaux
+  const whereListing: any = {
+    statut: 'PUBLIE',
+    ville: 'Casablanca',
+    quartier: 'Quartier des Hôpitaux',
+  };
+  if (!SHOW_DEMO_DATA) {
+    whereListing.isDemo = false;
+  }
+
+  const listings = await prisma.listing.findMany({
+    where: whereListing,
+    select: { slug: true, updatedAt: true },
+  });
+
+  const listingRoutes: MetadataRoute.Sitemap = listings.map((l) => ({
+    url: `${baseUrl}/fiche/${l.slug}`,
+    lastModified: l.updatedAt,
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...categoryHubRoutes, ...blogRoutes, ...listingRoutes];
 }

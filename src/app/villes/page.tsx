@@ -1,32 +1,73 @@
-import Link from 'next/link';
+// src/app/villes/page.tsx
+// Répertoire de toutes les villes du Maroc – Style Telecontact
+
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { prisma } from '@/lib/db';
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: 'Villes & Zones couvertes — Annuaire',
-  description: 'Explorez les professionnels et services par ville et quartier au Maroc.',
+  title: 'Villes du Maroc – Annuaire des Entreprises & Professionnels par Ville',
+  description:
+    'Retrouvez tous les professionnels, artisans, commerces et services de santé dans les 15+ principales villes du Royaume du Maroc.',
 };
 
-const VILLES = [
-  { slug: 'casablanca', name: 'Casablanca', desc: 'Quartier des Hôpitaux, Maarif, Gauthier, Anfa, Mers Sultan...' },
-  { slug: 'rabat', name: 'Rabat', desc: 'Agdal, Hassan, Souissi, Hay Riad...' },
-  { slug: 'marrakech', name: 'Marrakech', desc: 'Guéliz, Hivernage, Médina...' },
-  { slug: 'tanger', name: 'Tanger', desc: 'Centre-ville, Malabata, Iberia...' },
-  { slug: 'fes', name: 'Fès', desc: 'Ville Nouvelle, Atlas...' },
-  { slug: 'agadir', name: 'Agadir', desc: 'Talborjt, Hay Mohammadi, Founty...' },
-];
+export default async function VillesIndexPage() {
+  const cities = await prisma.city.findMany({
+    orderBy: { ordre: 'asc' },
+  });
 
-export default function VillesPage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900">Villes couvertes</h1>
-      <p className="mt-2 text-slate-600">Sélectionnez une ville pour consulter les établissements disponibles.</p>
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {VILLES.map((v) => (
-          <Link key={v.slug} href={`/ville/${v.slug}`} className="rounded-xl border border-slate-200 bg-white p-6 hover:border-teal-500 transition">
-            <h2 className="text-lg font-bold text-slate-900">{v.name}</h2>
-            <p className="mt-1 text-sm text-slate-600">{v.desc}</p>
-          </Link>
-        ))}
+    <div className="bg-light min-vh-100 py-5">
+      <div className="container-xl">
+        
+        {/* EN-TÊTE */}
+        <div className="text-center mb-5">
+          <span className="badge bg-primary text-white text-uppercase fw-bold px-3 py-1 mb-2">
+            Territoire National
+          </span>
+          <h1 className="fw-bold fs-2 text-dark mb-2">Annuaire des Professionnels par Ville au Maroc</h1>
+          <p className="text-secondary fs-6 max-w-2xl mx-auto">
+            Sélectionnez votre ville pour consulter les entreprises, praticiens de santé, cliniques, notaires et prestataires à proximité.
+          </p>
+        </div>
+
+        {/* GRILLE DES VILLES */}
+        <div className="row g-4">
+          {cities.map((city) => (
+            <div key={city.id} className="col-lg-4 col-md-6">
+              <div className="card h-100 border-0 shadow-sm rounded-3 p-4 hover-shadow transition">
+                <div className="d-flex align-items-center justify-content-between mb-3">
+                  <div className="d-flex align-items-center gap-2">
+                    <span className="fs-3">🏙️</span>
+                    <div>
+                      <h2 className="fw-bold fs-5 mb-0 text-dark">
+                        <Link href={`/ville/${city.slug}`} className="text-dark text-decoration-none hover-primary">
+                          {city.nom}
+                        </Link>
+                      </h2>
+                      <span className="small text-muted">{city.region}</span>
+                    </div>
+                  </div>
+                  <span className="badge bg-light text-primary border fw-semibold">
+                    Royaume du Maroc
+                  </span>
+                </div>
+
+                <div className="d-flex flex-wrap gap-2 mt-auto pt-3 border-top">
+                  <Link href={`/ville/${city.slug}`} className="btn btn-sm btn-outline-primary">
+                    Voir les professionnels →
+                  </Link>
+                  <Link href={`/pharmacies-de-garde/${city.slug}`} className="btn btn-sm btn-outline-danger">
+                    🚨 Pharmacies de garde
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
       </div>
     </div>
   );

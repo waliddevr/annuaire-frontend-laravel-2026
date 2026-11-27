@@ -6,3 +6,4 @@ out/
 .env.production.local
 npm-debug.log*
 .DS_Store
+tsconfig.tsbuildinfo

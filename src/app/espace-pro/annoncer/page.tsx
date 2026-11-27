@@ -1,21 +1,7 @@
-import type { Metadata } from 'next';
-import { SubmissionForm } from '@/components/SubmissionForm';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Annoncer sur l’annuaire — Quartier des Hôpitaux',
-  description: 'Sponsorisez votre fiche et apparaissez en première position sur vos mots-clés à Casablanca.',
-};
+export const revalidate = 86400;
 
-export default function AnnoncerPage() {
-  return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900">Annoncer &amp; Sponsoring</h1>
-      <p className="mt-2 text-slate-600">
-        Boostez votre visibilité avec nos emplacements sponsorisés sur la page d&apos;accueil et les catégories.
-      </p>
-      <div className="mt-8">
-        <SubmissionForm endpoint="/contact" title="Demander le kit média & tarifs" />
-      </div>
-    </div>
-  );
+export default function EspaceProAnnoncerPage() {
+  redirect("https://wa.me/212661934524?text=Bonjour,%20je%20souhaite%20annoncer%20sur%20l'annuaire%20du%20Quartier%20des%20H%C3%B4pitaux.");
 }

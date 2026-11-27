@@ -1,25 +1,78 @@
+// src/app/layout.tsx
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import 'leaflet/dist/leaflet.css';
 import './globals.css';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { WhatsAppFloat } from '@/components/WhatsAppFloat';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { ClientWidgets } from '@/components/layout/ClientWidgets';
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  preload: true,
+  variable: '--font-inter',
+});
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://quartierdeshopitaux.ma'),
   title: {
-    default: 'Quartier des Hôpitaux – Annuaire Professionnel Casablanca',
+    default: 'Quartier des Hôpitaux – Annuaire | Casablanca',
     template: '%s | Quartier des Hôpitaux Casablanca',
   },
-  description: 'Trouvez médecins, cliniques, pharmacies de garde, commerces et services au Quartier des Hôpitaux à Casablanca.',
+  description:
+    'Annuaire officiel et guide local du Quartier des Hôpitaux à Casablanca : médecins par spécialité, cliniques, pharmacies de garde, restaurants et commerces.',
+  keywords: [
+    'Quartier des Hôpitaux', 'Casablanca', 'Annuaire', 'Médecins', 'Pharmacies de garde',
+    'Cliniques', 'Immobilier', 'Services'
+  ],
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'fr_MA',
+    siteName: 'Quartier des Hôpitaux – Annuaire',
+  },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="fr">
-      <body className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsAppFloat />
+    <html lang="fr" className={inter.variable} suppressHydrationWarning>
+      <head>
+        {/* Preconnect API & Fonts */}
+        <link rel="preconnect" href="https://api.quartierdeshopitaux.ma" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://api.quartierdeshopitaux.ma" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+
+        {/* Favicons */}
+        <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png" />
+
+        {/* CSS critiques uniquement */}
+        <link href="/css/bootstrap.min.css" rel="stylesheet" />
+      </head>
+      <body className={inter.className} suppressHydrationWarning>
+        <div id="page" suppressHydrationWarning>
+          <Header />
+          {children}
+          <Footer />
+        </div>
+
+        <ClientWidgets />
       </body>
     </html>
   );

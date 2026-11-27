@@ -1,13 +1,18 @@
-import type { MetadataRoute } from 'next';
-
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://quartierdeshopitaux.ma';
+// src/app/robots.ts
+import { MetadataRoute } from 'next';
+import { CANONICAL_DOMAIN } from '@/config/seoCategories';
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = CANONICAL_DOMAIN;
+
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-    },
-    sitemap: `${BASE_URL}/sitemap.xml`,
+    rules: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: ['/gate/', '/api/admin/', '/api/', '/auth/'],
+      },
+    ],
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

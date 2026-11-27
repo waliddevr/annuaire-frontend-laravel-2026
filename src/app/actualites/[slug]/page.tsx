@@ -1,40 +1,105 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+// src/app/actualites/[slug]/page.tsx
 import type { Metadata } from 'next';
-import { getArticle } from '@/lib/api';
+import { prisma } from '@/lib/db';
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { SafeImage } from '@/components/ui/SafeImage';
 
-type Props = { params: Promise<{ slug: string }> };
+export const revalidate = 3600;
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getArticle(slug);
-  if (!article) return { title: 'Article introuvable' };
+  const article = await prisma.article.findUnique({ where: { slug } });
+  if (!article) return { title: 'Article non trouvé' };
+
   return {
-    title: article.title,
-    description: article.excerpt || undefined,
+    title: `${article.titre} | Actualités Quartier des Hôpitaux`,
+    description: article.extrait || article.titre,
   };
 }
 
-export default async function ActualiteDetailPage({ params }: Props) {
+export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = await getArticle(slug);
+  const article = await prisma.article.findUnique({
+    where: { slug },
+    include: { auteur: { select: { name: true } } },
+  });
+
   if (!article) notFound();
 
   return (
-    <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <Link href="/actualites" className="text-sm text-teal-700 hover:underline">
-        ← Retour aux actualités
-      </Link>
-      <h1 className="mt-4 text-3xl font-extrabold text-slate-900">{article.title}</h1>
-      {article.published_at && (
-        <p className="mt-2 text-sm text-slate-500">Publié le {new Date(article.published_at).toLocaleDateString('fr-FR')}</p>
-      )}
-      {article.featured_image && (
-        <img src={article.featured_image} alt={article.title} className="mt-6 w-full rounded-xl object-cover max-h-96" />
-      )}
-      <div className="mt-8 prose prose-slate max-w-none whitespace-pre-line text-slate-700 leading-relaxed">
-        {article.content}
+    <div id="page">
+      <section className="hero_in short">
+        <div className="wrapper">
+          <div className="container">
+            <h1>{article.titre}</h1>
+            <p>
+              Publié le{' '}
+              {article.publishedAt
+                ? new Date(article.publishedAt).toLocaleDateString('fr-MA', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : ''}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="container margin_60_35">
+        <div className="row justify-content-center">
+          <div className="col-lg-8">
+            <nav aria-label="breadcrumb" className="mb-4">
+              <ol className="breadcrumb">
+                <li className="breadcrumb-item"><Link href="/">Accueil</Link></li>
+                <li className="breadcrumb-item"><Link href="/actualites">Actualités</Link></li>
+                <li className="breadcrumb-item active">{article.titre}</li>
+              </ol>
+            </nav>
+
+            <article className="blog-post">
+              {article.imageUrl && (
+                <div className="mb-4 rounded-3 overflow-hidden shadow-sm" style={{ maxHeight: '380px' }}>
+                  <SafeImage
+                    src={article.imageUrl}
+                    fallbackSrc="/img/sections/tramway_station_hopitaux.jpg"
+                    alt={article.titre}
+                    style={{ width: '100%', height: '100%', maxHeight: '380px', objectFit: 'cover', display: 'block' }}
+                  />
+                </div>
+              )}
+
+              {article.isDemo && (
+                <div className="alert alert-warning mb-4">
+                  ⚠️ <strong>Information de démonstration</strong> : Cet article est un exemple de contenu fictif.
+                </div>
+              )}
+
+              <div
+                className="article-content"
+                style={{ fontSize: '1.05rem', lineHeight: '1.8' }}
+                dangerouslySetInnerHTML={{ __html: article.contenu }}
+              />
+
+              <hr className="my-5" />
+
+              <div className="d-flex justify-content-between align-items-center">
+                <Link href="/actualites" className="btn btn-outline-secondary">
+                  ← Retour aux actualités
+                </Link>
+                <Link href="/annuaire" className="btn btn-success">
+                  Consulter l&apos;annuaire
+                </Link>
+              </div>
+            </article>
+          </div>
+        </div>
       </div>
-    </article>
+    </div>
   );
 }

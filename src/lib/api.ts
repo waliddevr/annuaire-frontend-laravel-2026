@@ -68,9 +68,11 @@ export interface PharmacieGardeDTO {
   date_fin: string;
 }
 
-async function fetchAPI<T>(path: string, revalidate = 300): Promise<T | null> {
+async function fetchAPI<T>(path: string, revalidate = 0): Promise<T | null> {
   try {
-    const res = await fetch(`${API_URL}${path}`, { next: { revalidate } });
+    const fetchInit: RequestInit & { next?: { revalidate: number } } =
+      revalidate > 0 ? { next: { revalidate } } : { cache: 'no-store' };
+    const res = await fetch(`${API_URL}${path}`, fetchInit);
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
