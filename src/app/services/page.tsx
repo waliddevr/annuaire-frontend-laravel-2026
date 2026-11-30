@@ -15,12 +15,12 @@ export const metadata: Metadata = {
 };
 
 const CATEGORIES_SERVICES = [
-  { slug: 'restaurants', label: 'Restaurants & Cafés', icon: '🍽️', desc: 'Déjeuners, pauses café et gastronomie' },
+  { slug: 'restaurants', label: 'Restaurants & Cafés', icon: '🍽', desc: 'Déjeuners, pauses café et gastronomie' },
   { slug: 'banques', label: 'Banques & Assurances', icon: '🏦', desc: 'Agences bancaires et courtiers' },
-  { slug: 'avocats', label: 'Avocats & Experts-comptables', icon: '⚖️', desc: 'Conseil juridique et fiscal' },
-  { slug: 'beaute', label: 'Beauté & Bien-être', icon: '💅', desc: 'Salons de coiffure, spas et soins' },
+  { slug: 'avocats', label: 'Avocats & Experts-comptables', icon: '⚖', desc: 'Conseil juridique et fiscal' },
+  { slug: 'beaute', label: 'Beauté & Bien-être', icon: '💆', desc: 'Salons de coiffure, spas et soins' },
   { slug: 'reparation', label: 'Dépannage & Services à domicile', icon: '🔧', desc: 'Plomberie, électricité et entretien' },
-  { slug: 'parkings', label: 'Parkings & Stationnement', icon: '🅿️', desc: 'Garages gardés et zones de stationnement' },
+  { slug: 'parkings', label: 'Parkings & Stationnement', icon: '🅿', desc: 'Garages gardés et zones de stationnement' },
 ];
 
 export default async function ServicesPage() {
@@ -43,6 +43,10 @@ export default async function ServicesPage() {
 
   return (
     <main style={{ background: '#fdfdfd' }}>
+      <style>{`
+        .svc-cat-card { transition: box-shadow 0.2s, transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .svc-cat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); transform: translateY(-2px); }
+      `}</style>
       {/* HEADER YELP */}
       <div style={{ background: '#fff', borderBottom: '1px solid #ebebeb', padding: '28px 0 20px' }}>
         <div className="container">
@@ -75,7 +79,7 @@ export default async function ServicesPage() {
 
       <div className="container py-4">
         {/* BANNIÈRE ILLUSTRÉE COMMERCES & RESTAURATION */}
-        <div className="card border-0 rounded-3 overflow-hidden shadow-sm mb-4" style={{ height: '220px', position: 'relative' }}>
+        <div className="card border-0 rounded-3 overflow-hidden shadow-sm mb-4" style={{ minHeight: '180px', height: '220px', position: 'relative' }}>
           <Image
             src="/img/sections/cafe_restaurant_terrasse.jpg"
             alt="Services commerces et restaurants Quartier des Hôpitaux Casablanca"
@@ -111,12 +115,17 @@ export default async function ServicesPage() {
             <div key={cat.slug} className="col-md-4 col-sm-6">
               <Link
                 href={`/annuaire?categorie=${cat.slug}`}
-                className="card h-100 text-decoration-none border shadow-sm rounded-3 p-3 bg-white"
+                className="card h-100 text-decoration-none border rounded-3 p-3 bg-white svc-cat-card"
               >
                 <div className="d-flex align-items-center gap-3">
-                  <span style={{ fontSize: '2.4rem' }}>{cat.icon}</span>
+                  <div
+                    className="d-flex align-items-center justify-content-center flex-shrink-0 rounded-3"
+                    style={{ width: 52, height: 52, fontSize: '1.6rem', background: '#fff8e1' }}
+                  >
+                    {cat.icon}
+                  </div>
                   <div>
-                    <h6 className="fw-bold text-dark mb-1">
+                    <h6 className="fw-bold text-dark mb-1" style={{ fontSize: '0.95rem' }}>
                       {cat.label}
                     </h6>
                     <p className="text-muted small mb-0">
@@ -134,30 +143,29 @@ export default async function ServicesPage() {
           <span className="text-muted small">{listings.length} adresses</span>
         </div>
 
-        <div className="row g-4">
+        <div className="d-flex flex-column gap-3">
           {listings.map((l, idx) => (
-            <div key={l.id} className="col-lg-4 col-md-6">
-              <ListingCard
-                index={idx + 1}
-                listing={{
-                  id: l.id,
-                  slug: l.slug,
-                  nom: l.nom,
-                  adresse: l.adresse,
-                  telephone: l.telephone,
-                  whatsapp: l.whatsapp,
-                  verified: l.verified,
-                  mise_en_avant: l.mise_en_avant,
-                  notesMoyenne: l.notesMoyenne,
-                  vues: l.vues,
-                  horaires: l.horaires,
-                  specialite: l.specialite,
-                  categorie: l.categorie,
-                  coverPhoto: l.photos[0]?.url,
-                  nbAvis: l.reviews.length,
-                }}
-              />
-            </div>
+            <ListingCard
+              key={l.id}
+              index={idx + 1}
+              listing={{
+                id: l.id,
+                slug: l.slug,
+                nom: l.nom,
+                adresse: l.adresse,
+                telephone: l.telephone,
+                whatsapp: l.whatsapp,
+                verified: l.verified,
+                mise_en_avant: l.mise_en_avant,
+                notesMoyenne: l.notesMoyenne,
+                vues: l.vues,
+                horaires: l.horaires,
+                specialite: l.specialite,
+                categorie: l.categorie,
+                coverPhoto: l.photos[0]?.url,
+                nbAvis: l.reviews.length,
+              }}
+            />
           ))}
         </div>
       </div>

@@ -1,73 +1,69 @@
 // src/app/pharmacies-de-garde/page.tsx
-// Répertoire officiel des Pharmacies de Garde – Quartier des Hôpitaux, Casablanca
+// Pharmacies de Garde – Quartier des Hôpitaux, Casablanca (données depuis l'API Laravel)
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { prisma } from '@/lib/db';
-import { SITE, SHOW_DEMO_DATA } from '@/config/site';
-import { Pill, Phone, MapPin, Clock, ShieldAlert, ArrowRight } from 'lucide-react';
+import { getPharmaciesGarde, type PharmacieGardeDTO } from '@/lib/api';
+import { SITE } from '@/config/site';
+import { Pill, Phone, MapPin, Clock, ShieldAlert, ArrowRight, AlertTriangle } from 'lucide-react';
 
-export const revalidate = 900;
+export const revalidate = 180;
 
 export const metadata: Metadata = {
   title: `Pharmacies de Garde – Quartier des Hôpitaux, Casablanca | ${SITE.name}`,
   description:
     'Consultez la liste des pharmacies de garde ouvertes de nuit, les dimanches et jours fériés au Quartier des Hôpitaux, Casablanca. Coordonnées vérifiées.',
+  alternates: { canonical: '/pharmacies-de-garde' },
 };
 
-export default async function PharmaciesDeGardeIndexPage() {
-  // Filtrage des gardes : Quartier des Hôpitaux uniquement
-  const whereGardes: any = {
-    actif: true,
-    pharmacie: {
-      ville: 'Casablanca',
-      quartier: 'Quartier des Hôpitaux',
-      ...(SHOW_DEMO_DATA ? {} : { isDemo: false }),
-    },
-  };
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
 
-  const gardes = await prisma.pharmacieDeGarde.findMany({
-    where: whereGardes,
-    include: {
-      pharmacie: {
-        include: {
-          categorie: true,
-        },
-      },
-    },
-    orderBy: { dateDebut: 'asc' },
-  });
+function isCurrentlyActive(g: PharmacieGardeDTO) {
+  const now = Date.now();
+  return new Date(g.date_debut).getTime() <= now && new Date(g.date_fin).getTime() >= now;
+}
+
+export default async function PharmaciesDeGardeIndexPage() {
+  const all = await getPharmaciesGarde();
+  const gardes = all.filter(isCurrentlyActive);
 
   return (
     <div className="bg-light min-vh-100 py-5">
-      <div className="qh-container">
-        
-        {/* EN-TÊTE D'URGENCE LOCALE */}
+      <div className="container-xl" style={{ maxWidth: 960 }}>
+
+        {/* EN-TÊTE */}
         <div className="text-center mb-5">
           <span
             className="badge fw-bold px-3 py-2 mb-2 d-inline-flex align-items-center gap-1 text-white shadow-sm"
-            style={{ backgroundColor: 'var(--qh-red)', fontSize: '0.82rem' }}
+            style={{ backgroundColor: '#dc2626', fontSize: '0.82rem' }}
           >
             <ShieldAlert size={14} />
-            <span>Service de Garde 24/7 – Quartier des Hôpitaux</span>
+            <span>Service de Garde – Quartier des Hôpitaux</span>
           </span>
-          <h1 className="fw-bold fs-2 text-dark mb-2">Pharmacies de Garde au Quartier des Hôpitaux, Casablanca</h1>
-          <p className="text-secondary fs-6 max-w-2xl mx-auto">
-            Trouvez les officines de garde ouvertes la nuit, le dimanche et les jours fériés au Quartier des Hôpitaux. Vérifiez toujours par téléphone avant de vous déplacer.
+          <h1 className="fw-bold fs-2 text-dark mb-2">
+            Pharmacies de Garde au Quartier des Hôpitaux, Casablanca
+          </h1>
+          <p className="text-secondary fs-6 mx-auto" style={{ maxWidth: 640 }}>
+            Trouvez les officines de garde ouvertes la nuit, le dimanche et les jours fériés.
+            Vérifiez toujours par téléphone avant de vous déplacer.
           </p>
         </div>
 
-        {/* BANDEAU RAPPEL PÉRIMÈTRE */}
-        <div className="bg-white p-3 rounded-3 shadow-sm border mb-4 d-flex align-items-center justify-content-between" style={{ borderColor: 'var(--qh-border)' }}>
+        {/* BANDEAU PÉRIMÈTRE */}
+        <div className="bg-white p-3 rounded-3 shadow-sm border mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div className="d-flex align-items-center gap-2">
-            <MapPin size={18} style={{ color: 'var(--qh-blue)' }} />
+            <MapPin size={18} className="text-primary" />
             <span className="fw-semibold text-dark small">
-              Périmètre d&apos;intervention : <span className="text-primary">Quartier des Hôpitaux (Casablanca)</span>
+              Périmètre : <Link href="/quartier-des-hopitaux" className="text-primary text-decoration-none">Quartier des Hôpitaux (Casablanca)</Link>
             </span>
           </div>
-          <span className="badge text-white fw-bold" style={{ backgroundColor: 'var(--qh-green)' }}>
-            Garde active
-          </span>
+          {gardes.length > 0 && (
+            <span className="badge text-white fw-bold" style={{ backgroundColor: '#16a34a' }}>
+              {gardes.length} garde{gardes.length > 1 ? 's' : ''} active{gardes.length > 1 ? 's' : ''}
+            </span>
+          )}
         </div>
 
         {/* LISTE DES PHARMACIES DE GARDE */}
@@ -77,61 +73,49 @@ export default async function PharmaciesDeGardeIndexPage() {
               <div key={g.id} className="col-lg-6">
                 <div
                   className="card h-100 border shadow-sm p-4 rounded-3 bg-white"
-                  style={{
-                    borderColor: 'var(--qh-border)',
-                    borderLeft: '5px solid var(--qh-green)',
-                  }}
+                  style={{ borderLeft: '5px solid #16a34a' }}
                 >
                   <div className="d-flex justify-content-between align-items-start mb-2">
                     <span
                       className="badge fw-bold d-inline-flex align-items-center gap-1"
-                      style={{ backgroundColor: 'var(--qh-blue-light)', color: 'var(--qh-blue)' }}
+                      style={{ backgroundColor: '#dbeafe', color: '#1d4ed8' }}
                     >
                       <Clock size={12} />
-                      <span>{g.type === 'NUIT' ? 'Garde de Nuit' : 'Garde de Jour & Dimanche'}</span>
+                      <span>Garde de Nuit</span>
                     </span>
                     <span
                       className="badge text-white fw-bold d-inline-flex align-items-center gap-1"
-                      style={{ backgroundColor: 'var(--qh-green)' }}
+                      style={{ backgroundColor: '#16a34a' }}
                     >
                       <Pill size={12} />
                       <span>Ouverte</span>
                     </span>
                   </div>
 
-                  <h3 className="fw-bold fs-5 text-dark mb-1">
-                    <Link href={`/fiche/${g.pharmacie.slug}`} className="text-dark text-decoration-none hover-primary">
-                      {g.pharmacie.nom}
-                    </Link>
-                  </h3>
-                  <p className="text-secondary small mb-3 d-flex align-items-center gap-1">
-                    <MapPin size={14} className="flex-shrink-0 text-secondary" />
-                    <span>{g.pharmacie.adresse}, Quartier des Hôpitaux, Casablanca</span>
+                  <h3 className="fw-bold fs-5 text-dark mb-1">{g.name}</h3>
+                  <p className="text-secondary small mb-1 d-flex align-items-start gap-1">
+                    <MapPin size={14} className="flex-shrink-0 mt-1 text-secondary" />
+                    <span>{g.address}, Quartier des Hôpitaux, Casablanca</span>
+                  </p>
+                  <p className="text-muted small mb-3">
+                    Du {formatDate(g.date_debut)} au {formatDate(g.date_fin)}
                   </p>
 
                   <div className="p-3 bg-light rounded border d-flex flex-wrap justify-content-between align-items-center gap-2 mt-auto">
                     <span className="fw-bold font-monospace fs-6 text-dark d-inline-flex align-items-center gap-1">
                       <Phone size={14} className="text-secondary" />
-                      <span>{g.pharmacie.telephone || '05 22 XX XX XX'}</span>
+                      <span>{g.phone || 'Non communiqué'}</span>
                     </span>
                     <div className="d-flex gap-2">
-                      {g.pharmacie.telephone && (
+                      {g.phone && (
                         <a
-                          href={`tel:${g.pharmacie.telephone}`}
+                          href={`tel:${g.phone.replace(/\s/g, '')}`}
                           className="btn btn-sm fw-bold text-white"
-                          style={{ backgroundColor: 'var(--qh-green)', borderRadius: 'var(--qh-radius)' }}
+                          style={{ backgroundColor: '#16a34a', borderRadius: 8 }}
                         >
                           Appeler
                         </a>
                       )}
-                      <Link
-                        href={`/fiche/${g.pharmacie.slug}`}
-                        className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1"
-                        style={{ borderRadius: 'var(--qh-radius)' }}
-                      >
-                        <span>Fiche</span>
-                        <ArrowRight size={12} />
-                      </Link>
                     </div>
                   </div>
                 </div>
@@ -139,18 +123,17 @@ export default async function PharmaciesDeGardeIndexPage() {
             ))}
           </div>
         ) : (
-          <div className="bg-white p-5 rounded-3 border text-center shadow-sm mb-5" style={{ borderColor: 'var(--qh-border)' }}>
-            <div className="mb-3" style={{ color: 'var(--qh-green)' }}>
+          <div className="bg-white p-5 rounded-3 border text-center shadow-sm mb-5">
+            <div className="mb-3" style={{ color: '#16a34a' }}>
               <Pill size={48} className="mx-auto" />
             </div>
-            <h4 className="fw-bold text-dark">Aucune garde de nuit déclarée pour aujourd&apos;hui</h4>
-            <p className="text-secondary max-w-md mx-auto mb-4">
-              Pour une urgence médicale immédiate au Quartier des Hôpitaux, contactez les services d&apos;urgence hospitalière du CHU Ibn Rochd ou composez le 15 / 141.
+            <h4 className="fw-bold text-dark">Aucune garde déclarée pour le moment</h4>
+            <p className="text-secondary mx-auto mb-4" style={{ maxWidth: 480 }}>
+              Pour une urgence médicale immédiate au Quartier des Hôpitaux, contactez les services
+              d&apos;urgence hospitalière du CHU Ibn Rochd ou composez le 15 / 141.
             </p>
-            <div className="d-flex justify-content-center gap-3">
-              <a href="tel:15" className="btn btn-danger fw-bold px-4 py-2">
-                Protection Civile (15)
-              </a>
+            <div className="d-flex justify-content-center gap-3 flex-wrap">
+              <a href="tel:15" className="btn btn-danger fw-bold px-4 py-2">Protection Civile (15)</a>
               <Link href="/annuaire/pharmacies" className="btn btn-outline-secondary fw-semibold px-4 py-2">
                 Toutes les pharmacies
               </Link>
@@ -158,14 +141,17 @@ export default async function PharmaciesDeGardeIndexPage() {
           </div>
         )}
 
-        {/* AVERTISSEMENT MÉDICAL LÉGAL */}
-        <div className="p-4 bg-white rounded-3 border shadow-sm" style={{ borderColor: 'var(--qh-border)' }}>
-          <h4 className="fw-bold fs-6 text-dark mb-2">Informations importantes sur les gardes</h4>
+        {/* SOURCE & AVERTISSEMENT */}
+        <div className="p-4 bg-white rounded-3 border shadow-sm">
+          <div className="d-flex align-items-start gap-2 mb-2">
+            <AlertTriangle size={18} className="text-warning flex-shrink-0 mt-1" />
+            <h4 className="fw-bold fs-6 text-dark mb-0">Informations importantes sur les gardes</h4>
+          </div>
           <p className="text-secondary small mb-2" style={{ lineHeight: '1.6' }}>
-            Les rotations de gardes pharmaceutiques au Quartier des Hôpitaux sont établies selon les tableaux de service officiels de l&apos;Ordre des Pharmaciens de Casablanca.
+            Les données sont mises à jour automatiquement. Les plannings de garde sont publiés quotidiennement par la presse officielle marocaine.
           </p>
-          <p className="text-secondary small mb-0 fw-semibold" style={{ color: 'var(--qh-red)' }}>
-            ⚠️ Recommandation : Les plannings pouvant exceptionnellement faire l&apos;objet de remplacements, il est impératif de contacter l&apos;officine par téléphone avant tout déplacement nocturne.
+          <p className="text-danger small mb-0 fw-semibold">
+            ⚠️ Les plannings pouvant exceptionnellement changer, il est impératif de contacter l&apos;officine par téléphone avant tout déplacement nocturne.
           </p>
         </div>
 
