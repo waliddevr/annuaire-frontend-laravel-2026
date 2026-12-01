@@ -90,16 +90,16 @@ export async function getCategoryBySlug(slug: string) {
 
 export async function getFiches(params: Record<string, string> = {}) {
   const qs = new URLSearchParams(params).toString();
-  return (await fetchAPI<{ data: FicheDTO[]; meta?: any }>(`/fiches${qs ? `?${qs}` : ''}`, 180)) || { data: [] };
+  return (await fetchAPI<{ data: FicheDTO[]; meta?: any }>(`/fiches${qs ? `?${qs}` : ''}`, 60)) || { data: [] };
 }
 
 export async function getFiche(slug: string) {
-  const res = await fetchAPI<{ data: FicheDTO }>(`/fiches/${encodeURIComponent(slug)}`, 60);
+  const res = await fetchAPI<{ data: FicheDTO }>(`/fiches/${encodeURIComponent(slug)}`, 30);
   return res?.data || null;
 }
 
 export async function getFeaturedFiches() {
-  return (await fetchAPI<{ data: FicheDTO[] }>('/fiches/featured', 300))?.data || [];
+  return (await fetchAPI<{ data: FicheDTO[] }>('/fiches/featured', 60))?.data || [];
 }
 
 export async function searchFiches(query: string) {

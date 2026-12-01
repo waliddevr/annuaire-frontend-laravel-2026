@@ -8,7 +8,7 @@ import { searchListings } from '@/lib/listingSearch';
 import { isOpenNow } from '@/lib/isOpenNow';
 import { getMapsLink } from '@/lib/maps';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Annuaire complet de A à Z – Quartier des Hôpitaux Casablanca',
@@ -46,7 +46,7 @@ export default async function AnnuairePage({ searchParams }: Props) {
     slug: categorieSlug || undefined,
     tri,
     verifieOnly: verifie,
-    limit: 100,
+    limit: 250,
   });
 
   let rawList = searchResult.listings;

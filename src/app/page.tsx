@@ -7,7 +7,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import dynamicImport from 'next/dynamic';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 import { getFiches, getFeaturedFiches, getEvents, getArticles } from '@/lib/api';
 import { SITE, isInZone } from '@/config/site';
 import { TelecontactSearch } from '@/components/home/TelecontactSearch';
@@ -71,7 +71,7 @@ function getInitials(name: string): string {
 
 export default async function HomePage() {
   const [fichesRes, featuredRes, eventsList, actualitesList, guidesList] = await Promise.all([
-    getFiches({ per_page: '100' }),
+    getFiches({ per_page: '200' }),
     getFeaturedFiches(),
     getEvents(),
     getArticles('actualite'),
