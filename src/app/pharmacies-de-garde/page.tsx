@@ -40,13 +40,13 @@ export default async function PharmaciesDeGardeIndexPage() {
             style={{ backgroundColor: '#dc2626', fontSize: '0.82rem' }}
           >
             <ShieldAlert size={14} />
-            <span>Service de Garde – Quartier des Hôpitaux</span>
+            <span>Service de Garde – Casablanca</span>
           </span>
           <h1 className="fw-bold fs-2 text-dark mb-2">
-            Pharmacies de Garde au Quartier des Hôpitaux, Casablanca
+            Pharmacies de Garde à Casablanca &amp; Quartier des Hôpitaux
           </h1>
           <p className="text-secondary fs-6 mx-auto" style={{ maxWidth: 640 }}>
-            Trouvez les officines de garde ouvertes la nuit, le dimanche et les jours fériés.
+            Trouvez toutes les officines de garde ouvertes de jour, de nuit, le dimanche et les jours fériés à Casablanca.
             Vérifiez toujours par téléphone avant de vous déplacer.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default async function PharmaciesDeGardeIndexPage() {
           <div className="d-flex align-items-center gap-2">
             <MapPin size={18} className="text-primary" />
             <span className="fw-semibold text-dark small">
-              Périmètre : <Link href="/quartier-des-hopitaux" className="text-primary text-decoration-none">Quartier des Hôpitaux (Casablanca)</Link>
+              Périmètre : <Link href="/quartier-des-hopitaux" className="text-primary text-decoration-none">Casablanca &amp; Quartier des Hôpitaux</Link>
             </span>
           </div>
           {gardes.length > 0 && (
@@ -95,7 +95,7 @@ export default async function PharmaciesDeGardeIndexPage() {
                   <h3 className="fw-bold fs-5 text-dark mb-1">{g.name}</h3>
                   <p className="text-secondary small mb-1 d-flex align-items-start gap-1">
                     <MapPin size={14} className="flex-shrink-0 mt-1 text-secondary" />
-                    <span>{g.address}, Quartier des Hôpitaux, Casablanca</span>
+                    <span>{g.address}, {g.city || 'Casablanca'}</span>
                   </p>
                   <p className="text-muted small mb-3">
                     Du {formatDate(g.date_debut)} au {formatDate(g.date_fin)}
