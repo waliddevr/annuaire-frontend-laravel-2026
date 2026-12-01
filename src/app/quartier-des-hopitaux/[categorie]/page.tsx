@@ -54,7 +54,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       alternates: {
         canonical: canonicalUrl,
       },
-      robots: { index: false, follow: false },
+      robots: { index: true, follow: true },
     };
   }
 
@@ -76,7 +76,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     alternates: {
       canonical: canonicalUrl,
     },
-    robots: { index: false, follow: false },
+    robots: { index: true, follow: true },
   };
 }
 
