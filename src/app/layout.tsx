@@ -63,6 +63,17 @@ export default function RootLayout({
   return (
     <html lang="fr" className={inter.variable} suppressHydrationWarning>
       <head>
+        {/* Google Tag (GTM-NWXDXCHB) */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NWXDXCHB"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`,
+          }}
+        />
+
         {/* Preconnect API & Fonts */}
         <link rel="preconnect" href="https://api.quartierdeshopitaux.ma" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://api.quartierdeshopitaux.ma" />
