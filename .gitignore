@@ -3,7 +3,9 @@ node_modules/
 out/
 .env
 .env.local
-.env.production.local
+.env*.local
+gcp-key*.json
+seo-data/
 npm-debug.log*
 .DS_Store
 tsconfig.tsbuildinfo
