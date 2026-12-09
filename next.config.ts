@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'api.quartierdeshopitaux.ma',
-        pathname: '/storage/**',
+        pathname: '/**',
       },
     ],
     formats: ['image/avif', 'image/webp'],
