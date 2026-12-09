@@ -54,6 +54,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `https://quartierdeshopitaux.ma/fiche/${listing.slug}`,
     },
+    openGraph: {
+      type: 'website',
+      locale: 'fr_MA',
+      url: `https://quartierdeshopitaux.ma/fiche/${listing.slug}`,
+      title: `${listing.nom} — ${activiteOuSpecialite} au Quartier des Hôpitaux`,
+      description: `${listing.nom} est ${activiteOuSpecialite.toLowerCase()} situé au Quartier des Hôpitaux à Casablanca. ${shortDesc}.`,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${listing.nom} — ${activiteOuSpecialite}`,
+      description: `${listing.nom} au Quartier des Hôpitaux, Casablanca. ${shortDesc}.`,
+    },
   };
 }
 
@@ -159,13 +171,31 @@ export default async function FichePage({ params }: Props) {
     }
   }
 
+  const siteBase = 'https://quartierdeshopitaux.ma';
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: siteBase },
+      { '@type': 'ListItem', position: 2, name: listing.categorie.rubrique || (isSante ? 'Santé' : 'Annuaire'), item: `${siteBase}${isSante ? '/sante' : '/annuaire'}` },
+      { '@type': 'ListItem', position: 3, name: listing.categorie.nom, item: `${siteBase}/annuaire?categorie=${listing.categorie.slug}` },
+      { '@type': 'ListItem', position: 4, name: listing.nom, item: `${siteBase}/fiche/${listing.slug}` },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c') }}
+      />
       <SchemaOrg
         schemaType="business"
         type={
           listing.categorie.slug === 'pharmacies' ? 'Pharmacy' :
-          listing.categorie.slug === 'medecins' ? 'Physician' :
+          listing.categorie.slug === 'medecins' || listing.categorie.slug.includes('medecin') ? 'Physician' :
+          listing.categorie.slug === 'cliniques' || listing.categorie.slug.includes('clinique') ? 'MedicalClinic' :
+          listing.categorie.slug.includes('laboratoire') || listing.categorie.slug === 'radiologie' ? 'MedicalBusiness' :
           listing.categorie.slug === 'dentistes' || listing.categorie.slug === 'chirurgiens-dentistes' ? 'Dentist' :
           listing.categorie.slug === 'climatisation' || listing.categorie.slug === 'climatisation-installations' ? 'HVACBusiness' :
           listing.categorie.slug === 'plombier' ? 'Plumber' :
@@ -181,13 +211,13 @@ export default async function FichePage({ params }: Props) {
         }
         name={listing.nom}
         description={listing.description ?? undefined}
-        url={`${process.env.NEXT_PUBLIC_SITE_URL || 'https://quartierhopitaux.ma'}/fiche/${listing.slug}`}
+        url={`${siteBase}/fiche/${listing.slug}`}
         telephone={listing.telephone ?? undefined}
         image={
           media.profileImage
             ? media.profileImage.startsWith('http')
               ? media.profileImage
-              : `${process.env.NEXT_PUBLIC_SITE_URL || 'https://quartierhopitaux.ma'}${media.profileImage}`
+              : `${siteBase}${media.profileImage}`
             : undefined
         }
         hasMap={getGoogleMapsUrl(listing)}
