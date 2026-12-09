@@ -60,6 +60,20 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://quartierdeshopitaux.ma/',
   },
+  openGraph: {
+    type: 'website',
+    locale: 'fr_MA',
+    url: 'https://quartierdeshopitaux.ma/',
+    title: 'Annuaire du Quartier des Hôpitaux Casablanca — Médecins, Commerces, Services',
+    description:
+      'Trouvez médecins, cliniques, pharmacies, restaurants et services au Quartier des Hôpitaux à Casablanca.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Annuaire du Quartier des Hôpitaux Casablanca',
+    description:
+      'Médecins, cliniques, pharmacies de garde et services au Quartier des Hôpitaux à Casablanca.',
+  },
 };
 
 function getInitials(name: string): string {
@@ -168,8 +182,43 @@ export default async function HomePage() {
     listing?: { nom: string; quartier?: string | null; slug: string } | null;
   }> = [];
 
+  const homeJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': 'https://quartierdeshopitaux.ma/#organization',
+        name: 'Quartier des Hôpitaux – Annuaire',
+        url: 'https://quartierdeshopitaux.ma',
+        logo: 'https://quartierdeshopitaux.ma/img/logo-quartier-des-hopitaux.svg',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Casablanca',
+          addressCountry: 'MA',
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': 'https://quartierdeshopitaux.ma/#website',
+        url: 'https://quartierdeshopitaux.ma',
+        name: 'Annuaire du Quartier des Hôpitaux Casablanca',
+        publisher: { '@id': 'https://quartierdeshopitaux.ma/#organization' },
+        inLanguage: 'fr-MA',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: 'https://quartierdeshopitaux.ma/recherche?q={search_term_string}',
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  };
+
   return (
     <main className="telecontact-homepage">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd).replace(/</g, '\\u003c') }}
+      />
       
       {/* ── 1. HERO RECHERCHE 3 ONGLETS & 9 RACCOURCIS DE CATÉGORIES ── */}
       <TelecontactSearch specialties={specialties} />

@@ -11,6 +11,13 @@ import { getMapsLink } from '@/lib/maps';
 export const metadata: Metadata = {
   title: 'Résultats de recherche – Quartier des Hôpitaux Casablanca',
   description: 'Recherchez un professionnel, médecin, artisan ou commerce au Quartier des Hôpitaux à Casablanca.',
+  alternates: {
+    canonical: 'https://quartierdeshopitaux.ma/recherche',
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 interface Props {

@@ -6,6 +6,7 @@ import './globals.css';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ClientWidgets } from '@/components/layout/ClientWidgets';
+import { CANONICAL_DOMAIN } from '@/config/seoCategories';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -15,7 +16,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://quartierdeshopitaux.ma'),
+  metadataBase: new URL(CANONICAL_DOMAIN),
   title: {
     default: 'Quartier des Hôpitaux – Annuaire | Casablanca',
     template: '%s | Quartier des Hôpitaux Casablanca',
@@ -43,7 +44,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'fr_MA',
+    url: CANONICAL_DOMAIN,
     siteName: 'Quartier des Hôpitaux – Annuaire',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Quartier des Hôpitaux – Annuaire | Casablanca',
+    description:
+      'Annuaire officiel et guide local du Quartier des Hôpitaux à Casablanca : médecins, cliniques, pharmacies de garde et services.',
   },
 };
 
@@ -55,6 +63,17 @@ export default function RootLayout({
   return (
     <html lang="fr" className={inter.variable} suppressHydrationWarning>
       <head>
+        {/* Google Tag (GTM-NWXDXCHB) */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NWXDXCHB"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`,
+          }}
+        />
+
         {/* Preconnect API & Fonts */}
         <link rel="preconnect" href="https://api.quartierdeshopitaux.ma" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://api.quartierdeshopitaux.ma" />
