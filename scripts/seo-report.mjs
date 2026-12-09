@@ -1,10 +1,15 @@
 import { google } from 'googleapis';
 import { BetaAnalyticsDataClient } from '@google-analytics/data';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 
 // --- Configuration ---
-const email = process.env.GSC_CLIENT_EMAIL;
-const rawKey = process.env.GSC_PRIVATE_KEY;
+let email = process.env.GSC_CLIENT_EMAIL;
+let rawKey = process.env.GSC_PRIVATE_KEY;
+if ((!email || !rawKey) && process.env.GOOGLE_APPLICATION_CREDENTIALS && existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)) {
+  const keyJson = JSON.parse(readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
+  email = keyJson.client_email;
+  rawKey = keyJson.private_key;
+}
 if (!email || !rawKey) {
   console.error('❌ GSC_CLIENT_EMAIL ou GSC_PRIVATE_KEY manquant dans .env.local');
   process.exit(1);
