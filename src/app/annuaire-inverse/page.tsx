@@ -11,9 +11,14 @@ interface Props {
 }
 
 export const metadata: Metadata = {
-  title: 'Annuaire Inversé Maroc – Identifier un numéro de téléphone professionnel',
+  title: {
+    absolute: 'Annuaire Inversé Maroc & Casablanca — Qui vous appelle ?',
+  },
   description:
-    'Retrouvez gratuitement l\'identité et l\'adresse d\'un professionnel au Maroc à partir de son numéro de téléphone fixe ou portable.',
+    'Identifiez gratuitement un numéro de téléphone fixe ou mobile à Casablanca et au Quartier des Hôpitaux grâce à notre annuaire inversé professionnel.',
+  alternates: {
+    canonical: 'https://quartierdeshopitaux.ma/annuaire-inverse',
+  },
 };
 
 export default async function AnnuaireInversePage({ searchParams }: Props) {

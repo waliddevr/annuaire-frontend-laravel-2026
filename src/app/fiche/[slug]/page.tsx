@@ -45,10 +45,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const activiteOuSpecialite = listing.specialite || listing.categorie?.nom || 'Professionnel';
   const shortDesc = listing.description?.slice(0, 110) || 'Coordonnées certifiées et informations détaillées';
+  const candidateTitle = `${listing.nom} — ${activiteOuSpecialite}, Casablanca`;
+  const seoTitle = candidateTitle.length <= 62 ? candidateTitle : `${listing.nom} | Casablanca`;
 
   return {
     title: {
-      absolute: `${listing.nom} — ${activiteOuSpecialite} au Quartier des Hôpitaux, Casablanca`,
+      absolute: seoTitle,
     },
     description: `${listing.nom} est ${activiteOuSpecialite.toLowerCase()} situé au Quartier des Hôpitaux à Casablanca. ${shortDesc}. Adresse, horaires, services et itinéraire.`,
     alternates: {
