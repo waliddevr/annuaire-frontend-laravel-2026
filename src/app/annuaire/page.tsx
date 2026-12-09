@@ -13,6 +13,9 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Annuaire complet de A à Z – Quartier des Hôpitaux Casablanca',
   description: 'Consultez la liste intégrale des professionnels, médecins, artisans et commerces du Quartier des Hôpitaux à Casablanca.',
+  alternates: {
+    canonical: 'https://quartierdeshopitaux.ma/annuaire',
+  },
 };
 
 interface Props {

@@ -4,6 +4,18 @@ import { CANONICAL_DOMAIN } from '@/config/seoCategories';
 
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = CANONICAL_DOMAIN;
+  const isPreview = process.env.VERCEL_ENV === 'preview';
+
+  if (isPreview) {
+    return {
+      rules: [
+        {
+          userAgent: '*',
+          disallow: '/',
+        },
+      ],
+    };
+  }
 
   return {
     rules: [
