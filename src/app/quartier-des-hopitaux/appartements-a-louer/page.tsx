@@ -9,7 +9,7 @@ import { searchListings } from '@/lib/listingSearch';
 import { isOpenNow } from '@/lib/isOpenNow';
 import { getMapsLink } from '@/lib/maps';
 import { CANONICAL_DOMAIN } from '@/config/seoCategories';
-import { MapPin, Layers, CheckCircle2, ExternalLink } from 'lucide-react';
+import { MapPin, Layers, CheckCircle2 } from 'lucide-react';
 
 export const revalidate = 1800;
 
@@ -46,14 +46,6 @@ const RENT_RANGES = [
   { type: '1 chambre', surface: '50 – 75 m²', range: '7 000 – 7 500 DH/mois', source: 'FeenWay, AlerteImmo, Sakanly' },
   { type: '2 chambres', surface: '75 – 110 m²', range: '6 700 – 8 000 DH/mois', source: 'Alaqar, Marocgest, Neximo' },
   { type: '3 chambres et +', surface: '110 – 160 m²', range: '10 500 – 13 500 DH/mois', source: 'Alaqar, Sakanly, annonces locales' },
-];
-
-const PORTALS = [
-  { name: 'Mubawab', url: 'https://www.mubawab.ma/fr/sc/appartements-a-louer-casablanca-les-hopitaux' },
-  { name: 'Avito', url: 'https://www.avito.ma/fr/casablanca/appartements-%C3%A0_louer' },
-  { name: 'Yakeey', url: 'https://yakeey.com/fr-ma/location/casablanca' },
-  { name: 'FeenWay', url: 'https://www.feenway.com/fr/location-appartement-les-hopitaux-casablanca' },
-  { name: 'Sarouty', url: 'https://www.sarouty.ma/fr/a-louer/appartements/casablanca/' },
 ];
 
 const FAQ_ITEMS = [
@@ -210,7 +202,7 @@ export default async function AppartementsALouerCategoryPage({ searchParams }: P
         rassemble les repères de loyers, les agences immobilières du quartier et les liens vers les portails.
       </p>
 
-      <div className="pt-2 border-top mb-3">
+      <div className="pt-2 border-top">
         <div className="d-flex align-items-center gap-2 mb-2">
           <Layers size={15} className="text-muted" />
           <span className="small fw-bold text-dark">Types de biens &amp; loyers observés au quartier :</span>
@@ -227,22 +219,6 @@ export default async function AppartementsALouerCategoryPage({ searchParams }: P
             </span>
           ))}
         </div>
-      </div>
-
-      <div className="d-flex flex-wrap gap-2 align-items-center">
-        <span className="small fw-semibold text-dark">Comparer les annonces :</span>
-        {PORTALS.map((p) => (
-          <a
-            key={p.name}
-            href={p.url}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
-            style={{ fontSize: '0.78rem' }}
-          >
-            {p.name} <ExternalLink size={12} />
-          </a>
-        ))}
       </div>
     </div>
   );
