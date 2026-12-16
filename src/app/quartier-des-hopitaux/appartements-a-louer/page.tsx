@@ -1,23 +1,17 @@
+// src/app/quartier-des-hopitaux/appartements-a-louer/page.tsx
+// Page catégorie & guide local : Appartements à louer aux Hôpitaux, Casablanca
+// Utilise exactement le composant unifié ListingResults (style Telecontact / Pages Jaunes du site)
+
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getFiches } from '@/lib/api';
+import { ListingResults } from '@/components/listings/ListingResults';
+import { searchListings } from '@/lib/listingSearch';
+import { isOpenNow } from '@/lib/isOpenNow';
+import { getMapsLink } from '@/lib/maps';
 import { CANONICAL_DOMAIN } from '@/config/seoCategories';
-import { getWhatsAppUrl } from '@/lib/whatsapp';
-import {
-  MapPin,
-  Building2,
-  CheckCircle2,
-  ExternalLink,
-  MessageCircle,
-  ShieldCheck,
-  HelpCircle,
-  BookOpen,
-  Compass,
-  FileCheck2,
-  Stethoscope,
-} from 'lucide-react';
+import { MapPin, Layers, CheckCircle2, ExternalLink } from 'lucide-react';
 
-export const revalidate = 3600;
+export const revalidate = 1800;
 
 const PAGE_URL = `${CANONICAL_DOMAIN}/quartier-des-hopitaux/appartements-a-louer`;
 
@@ -32,12 +26,12 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   openGraph: {
-    type: 'article',
+    type: 'website',
     locale: 'fr_MA',
     url: PAGE_URL,
     title: 'Appartements à louer aux Hôpitaux, Casablanca : loyers 2026',
     description:
-      'Loyers observés aux Hôpitaux, agences immobilières du quartier et checklist locataire près du CHU Ibn Rochd à Casablanca.',
+      'Loyers observés aux Hôpitaux, agences immobilières du quartier et conseils avant de louer près du CHU Ibn Rochd à Casablanca.',
   },
   twitter: {
     card: 'summary_large_image',
@@ -48,62 +42,18 @@ export const metadata: Metadata = {
 };
 
 const RENT_RANGES = [
-  {
-    type: 'Studio',
-    surface: '30 – 55 m²',
-    range: '5 500 – 8 500 DH/mois',
-    source: 'Housing.place, Trovit, Marocgest, FeelHome',
-    date: '16/12/2026',
-  },
-  {
-    type: 'Appartement 1 chambre',
-    surface: '50 – 75 m²',
-    range: '7 000 – 7 500 DH/mois',
-    source: 'FeenWay, AlerteImmo, Sakanly',
-    date: '16/12/2026',
-  },
-  {
-    type: 'Appartement 2 chambres',
-    surface: '75 – 110 m²',
-    range: '6 700 – 8 000 DH/mois',
-    source: 'Alaqar, Marocgest, Neximo',
-    date: '16/12/2026',
-  },
-  {
-    type: 'Appartement 3 chambres et +',
-    surface: '110 – 160 m²',
-    range: '10 500 – 13 500 DH/mois',
-    source: 'Alaqar, Sakanly, annonces locales',
-    date: '16/12/2026',
-  },
+  { type: 'Studio', surface: '30 – 55 m²', range: '5 500 – 8 500 DH/mois', source: 'Housing.place, Trovit, Marocgest, FeelHome' },
+  { type: '1 chambre', surface: '50 – 75 m²', range: '7 000 – 7 500 DH/mois', source: 'FeenWay, AlerteImmo, Sakanly' },
+  { type: '2 chambres', surface: '75 – 110 m²', range: '6 700 – 8 000 DH/mois', source: 'Alaqar, Marocgest, Neximo' },
+  { type: '3 chambres et +', surface: '110 – 160 m²', range: '10 500 – 13 500 DH/mois', source: 'Alaqar, Sakanly, annonces locales' },
 ];
 
 const PORTALS = [
-  {
-    name: 'Mubawab',
-    desc: 'Portail national avec filtres par quartier (Les Hôpitaux / 2 Mars) et surface.',
-    url: 'https://www.mubawab.ma/fr/sc/appartements-a-louer-casablanca-les-hopitaux',
-  },
-  {
-    name: 'Avito',
-    desc: 'Annonces d’agences et de particuliers à particulier sur Casablanca.',
-    url: 'https://www.avito.ma/fr/casablanca/appartements-%C3%A0_louer',
-  },
-  {
-    name: 'Yakeey',
-    desc: 'Annonces accompagnées par des conseillers immobiliers à Casablanca.',
-    url: 'https://yakeey.com/fr-ma/location/casablanca',
-  },
-  {
-    name: 'FeenWay',
-    desc: 'Estimation et loyer médian observé à 7 400 – 7 500 DH sur Les Hôpitaux.',
-    url: 'https://www.feenway.com/fr/location-appartement-les-hopitaux-casablanca',
-  },
-  {
-    name: 'Sarouty',
-    desc: 'Sélection d’appartements vides et meublés autour du boulevard Abdelmoumen.',
-    url: 'https://www.sarouty.ma/fr/a-louer/appartements/casablanca/',
-  },
+  { name: 'Mubawab', url: 'https://www.mubawab.ma/fr/sc/appartements-a-louer-casablanca-les-hopitaux' },
+  { name: 'Avito', url: 'https://www.avito.ma/fr/casablanca/appartements-%C3%A0_louer' },
+  { name: 'Yakeey', url: 'https://yakeey.com/fr-ma/location/casablanca' },
+  { name: 'FeenWay', url: 'https://www.feenway.com/fr/location-appartement-les-hopitaux-casablanca' },
+  { name: 'Sarouty', url: 'https://www.sarouty.ma/fr/a-louer/appartements/casablanca/' },
 ];
 
 const FAQ_ITEMS = [
@@ -141,9 +91,50 @@ const FAQ_ITEMS = [
   },
 ];
 
-export default async function AppartementsALouerPage() {
-  const agenciesRes = await getFiches({ category: 'agences-immobilieres', per_page: '12' });
-  const agencies = agenciesRes?.data || [];
+interface Props {
+  searchParams: Promise<{
+    tri?: string;
+    verifie?: string;
+    ouvert?: string;
+    whatsapp?: string;
+    pmr?: string;
+    carte?: string;
+    page?: string;
+  }>;
+}
+
+export default async function AppartementsALouerCategoryPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const tri = params.tri || 'pertinence';
+  const verifie = params.verifie === '1' || params.verifie === 'true';
+  const currentPage = Math.max(1, parseInt(params.page || '1', 10));
+  const pageSize = 10;
+
+  const [agencesRes, meublesRes] = await Promise.all([
+    searchListings({ slug: 'agences-immobilieres', tri, verifieOnly: verifie, limit: 100 }),
+    searchListings({ slug: 'appartements-meubles', tri, verifieOnly: verifie, limit: 100 }),
+  ]);
+
+  const seenIds = new Set<string>();
+  let rawList = [...agencesRes.listings, ...meublesRes.listings].filter((item) => {
+    const id = String(item.id);
+    if (seenIds.has(id)) return false;
+    seenIds.add(id);
+    return true;
+  });
+
+  if (params.ouvert === '1') rawList = rawList.filter((l) => isOpenNow(l.horaires) === true);
+  if (params.whatsapp === '1') rawList = rawList.filter((l) => Boolean(l.whatsapp));
+  if (params.pmr === '1') {
+    rawList = rawList.filter((l) => `${l.description || ''} ${l.produitsServices || ''}`.toLowerCase().includes('pmr'));
+  }
+  if (params.carte === '1') {
+    rawList = rawList.filter((l) => `${l.description || ''} ${l.produitsServices || ''}`.toLowerCase().includes('carte'));
+  }
+
+  const totalFiltered = rawList.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+  const paginatedListings = rawList.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -163,29 +154,31 @@ export default async function AppartementsALouerPage() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Accueil', item: CANONICAL_DOMAIN },
-          { '@type': 'ListItem', position: 2, name: 'Immobilier', item: `${CANONICAL_DOMAIN}/immobilier` },
-          { '@type': 'ListItem', position: 3, name: 'Appartements à louer aux Hôpitaux', item: PAGE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Quartier des Hôpitaux', item: `${CANONICAL_DOMAIN}/annuaire` },
+          { '@type': 'ListItem', position: 3, name: 'Appartements à louer', item: PAGE_URL },
         ],
       },
-      ...(agencies.length > 0
+      ...(paginatedListings.length > 0
         ? [
             {
               '@type': 'ItemList',
-              name: 'Agences immobilières au Quartier des Hôpitaux',
-              itemListElement: agencies.map((a, idx) => ({
+              itemListElement: paginatedListings.map((item, index) => ({
                 '@type': 'ListItem',
-                position: idx + 1,
+                position: (currentPage - 1) * pageSize + index + 1,
                 item: {
                   '@type': 'RealEstateAgent',
-                  name: a.name,
-                  url: `${CANONICAL_DOMAIN}/fiche/${a.slug}`,
+                  name: item.nom,
+                  hasMap: getMapsLink(item),
                   address: {
                     '@type': 'PostalAddress',
-                    streetAddress: a.address,
+                    streetAddress: item.adresse,
                     addressLocality: 'Casablanca',
+                    addressRegion: 'Casablanca-Settat',
                     addressCountry: 'MA',
                   },
-                  ...(a.contact?.phone ? { telephone: a.contact.phone } : {}),
+                  areaServed: 'Quartier des Hôpitaux, Casablanca',
+                  ...(item.telephone ? { telephone: item.telephone } : {}),
+                  url: `${CANONICAL_DOMAIN}/fiche/${item.slug}`,
                 },
               })),
             },
@@ -196,373 +189,181 @@ export default async function AppartementsALouerPage() {
         mainEntity: FAQ_ITEMS.map((item) => ({
           '@type': 'Question',
           name: item.q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.a,
-          },
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
         })),
       },
     ],
   };
 
+  const topIntroElement = (
+    <div>
+      <div className="d-flex align-items-center gap-2 mb-2 text-primary">
+        <MapPin size={18} style={{ color: '#0c4891' }} />
+        <span className="fw-semibold small text-uppercase tracking-wider" style={{ color: '#0c4891' }}>
+          Guide Local &amp; Annuaire Officiel · Mis à jour le 16 décembre 2026
+        </span>
+      </div>
+      <p className="text-secondary mb-3" data-seo-intro="true" style={{ lineHeight: '1.75', fontSize: '0.95rem' }}>
+        Aux Hôpitaux, un appartement à louer coûte en général entre <strong>7 000 et 8 000 DH par mois</strong> :
+        FeenWay et AlerteImmo affichent un loyer médian de 7 400 à 8 000 DH (décembre 2026). Un studio démarre vers
+        5 500 DH ; un trois-chambres dépasse souvent 10 000 DH. Cette page ne publie pas d&apos;annonces directes : elle
+        rassemble les repères de loyers, les agences immobilières du quartier et les liens vers les portails.
+      </p>
+
+      <div className="pt-2 border-top mb-3">
+        <div className="d-flex align-items-center gap-2 mb-2">
+          <Layers size={15} className="text-muted" />
+          <span className="small fw-bold text-dark">Types de biens &amp; loyers observés au quartier :</span>
+        </div>
+        <div className="d-flex flex-wrap gap-2">
+          {RENT_RANGES.map((r) => (
+            <span
+              key={r.type}
+              className="badge bg-light text-dark border px-2 py-1 fw-normal"
+              style={{ fontSize: '0.8rem', borderColor: '#e2e8f0' }}
+            >
+              <CheckCircle2 size={12} className="text-success me-1 d-inline" />
+              {r.type} : {r.range}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="d-flex flex-wrap gap-2 align-items-center">
+        <span className="small fw-semibold text-dark">Comparer les annonces :</span>
+        {PORTALS.map((p) => (
+          <a
+            key={p.name}
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+            style={{ fontSize: '0.78rem' }}
+          >
+            {p.name} <ExternalLink size={12} />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+
+  const seoBottomBlock = (
+    <div className="d-flex flex-column gap-4">
+      <div>
+        <h2 className="fw-bold fs-5 mb-2 text-dark">Quel est le loyer d&apos;un appartement aux Hôpitaux ?</h2>
+        <div className="table-responsive">
+          <table className="table table-sm table-bordered align-middle mb-1">
+            <thead className="table-light">
+              <tr>
+                <th>Type de bien</th>
+                <th>Surface</th>
+                <th>Fourchette observée (16/12/2026)</th>
+                <th>Sources</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RENT_RANGES.map((row) => (
+                <tr key={row.type}>
+                  <td className="fw-semibold text-dark">{row.type}</td>
+                  <td className="text-secondary small">{row.surface}</td>
+                  <td className="fw-bold text-success small">{row.range}</td>
+                  <td className="text-muted small">{row.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2 className="fw-bold fs-5 mb-2 text-dark">Que recouvre « Les Hôpitaux » ? Rues et repères</h2>
+        <p className="text-secondary small line-height-lg mb-2">
+          Dans les annonces immobilières à Casablanca, <strong>« Les Hôpitaux »</strong> ou{' '}
+          <strong>« Quartier des Hôpitaux »</strong> désigne la zone centrale autour du CHU Ibn Rochd et de la
+          Faculté de Médecine (FMPC) : rue Lavoisier, rue Mouaffak Eddine, rue d&apos;Alger, boulevard Abdelmoumen et
+          boulevard du 2 Mars.
+        </p>
+        <p className="text-secondary small line-height-lg mb-0">
+          Liens utiles du quartier :{' '}
+          <Link href="/quartier-des-hopitaux/agences-immobilieres" className="text-decoration-none fw-semibold">
+            Agences immobilières
+          </Link>{' '}
+          ·{' '}
+          <Link href="/quartier-des-hopitaux/appartements-meubles" className="text-decoration-none fw-semibold">
+            Appartements meublés
+          </Link>{' '}
+          ·{' '}
+          <Link href="/pharmacies-de-garde" className="text-decoration-none fw-semibold">
+            Pharmacies de garde
+          </Link>{' '}
+          ·{' '}
+          <Link href="/immobilier" className="text-decoration-none fw-semibold">
+            Hub Immobilier
+          </Link>
+          .
+        </p>
+      </div>
+
+      <div>
+        <h2 className="fw-bold fs-5 mb-2 text-dark">5 vérifications avant de louer un appartement</h2>
+        <ol className="text-secondary small ps-3 mb-0 d-flex flex-column gap-1">
+          <li><strong>Visite physique :</strong> testez la pression d&apos;eau, l&apos;isolation phonique et l&apos;ascenseur.</li>
+          <li><strong>Charges et syndic :</strong> vérifiez par écrit si le syndic mensuel est inclus dans le loyer.</li>
+          <li><strong>État des lieux :</strong> rédigez un constat daté avec photos et relevés des compteurs.</li>
+          <li><strong>Contrat et caution :</strong> exigez un bail écrit légalisé précisant durée et préavis.</li>
+          <li><strong>Quittances :</strong> réglez par virement ou demandez une quittance signée à chaque paiement.</li>
+        </ol>
+      </div>
+
+      <div>
+        <h2 className="fw-bold fs-5 mb-3 text-dark">Questions fréquentes sur la location aux Hôpitaux</h2>
+        <div className="d-flex flex-column gap-3">
+          {FAQ_ITEMS.map((item) => (
+            <div key={item.q} className="border-bottom pb-2">
+              <h3 className="fs-6 fw-bold text-dark mb-1">{item.q}</h3>
+              <p className="text-secondary small mb-0">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <p className="text-muted small mb-0">
+        <strong>Sources et méthode :</strong> loyers observés le 16/12/2026 sur FeenWay, AlerteImmo, Alaqar, Sakanly,
+        Marocgest, Housing.place, Trovit et Neximo. Données indicatives à confirmer auprès du bailleur ou de
+        l&apos;agence.
+      </p>
+    </div>
+  );
+
   return (
-    <main className="bg-light min-vh-100 py-4 py-md-5">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-
-      <div className="container" style={{ maxWidth: '1040px' }}>
-        {/* Fil d'Ariane */}
-        <nav aria-label="breadcrumb" className="mb-3">
-          <ol className="breadcrumb small mb-0">
-            <li className="breadcrumb-item">
-              <Link href="/" className="text-decoration-none">Accueil</Link>
-            </li>
-            <li className="breadcrumb-item">
-              <Link href="/immobilier" className="text-decoration-none">Immobilier</Link>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Appartements à louer aux Hôpitaux
-            </li>
-          </ol>
-        </nav>
-
-        {/* Section 1 : H1 + Réponse directe AEO + CTA */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4 bg-white">
-          <span className="badge bg-warning text-dark fw-semibold align-self-start mb-3 px-3 py-2">
-            Guide local · Mis à jour le 16 décembre 2026
-          </span>
-          <h1 className="fw-bold text-dark mb-2" style={{ fontSize: 'clamp(1.7rem, 3vw, 2.3rem)' }}>
-            Appartements à louer aux Hôpitaux, Casablanca
-          </h1>
-          <p className="text-secondary mb-3">
-            Loyers observés, agences du quartier et conseils avant de visiter, autour du CHU Ibn Rochd.
-          </p>
-
-          <div className="p-3 p-md-4 rounded-3 mb-4" style={{ background: '#fffbeb', borderLeft: '4px solid #ffce00' }}>
-            <p className="mb-0 text-dark fw-medium" style={{ lineHeight: 1.65 }}>
-              Aux Hôpitaux, un appartement à louer coûte en général entre <strong>7 000 et 8 000 DH par mois</strong> :
-              FeenWay et AlerteImmo affichent un loyer médian de 7 400 à 8 000 DH (décembre 2026). Un studio démarre vers
-              5 500 DH ; un trois-chambres dépasse souvent 10 000 DH.
-            </p>
-          </div>
-
-          <div className="d-flex flex-wrap gap-2 mb-3">
-            <a href="#agences-quartier" className="btn btn-dark fw-semibold px-4 py-2">
-              Voir les agences référencées aux Hôpitaux
-            </a>
-            <a href="#trouver-appartement" className="btn btn-warning fw-semibold px-4 py-2 text-dark">
-              Comparer les annonces sur Mubawab, Avito et Yakeey
-            </a>
-            <a
-              href={getWhatsAppUrl('Bonjour, je cherche un appartement à louer au Quartier des Hôpitaux à Casablanca.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline-success fw-semibold px-4 py-2 d-inline-flex align-items-center gap-2"
-            >
-              <MessageCircle size={17} />
-              Contacter sur WhatsApp
-            </a>
-          </div>
-
-          <p className="small text-muted mb-0">
-            Prix observés le 16/12/2026 sur 6 portails — sources listées en bas de page. Cette page ne publie pas
-            d&apos;annonces directes : elle vous oriente vers les portails et les agences du quartier.
-          </p>
-        </section>
-
-        {/* Section 2 : Tableau des loyers */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-          <h2 className="fs-4 fw-bold text-dark mb-3">Quel est le loyer d&apos;un appartement aux Hôpitaux ?</h2>
-          <p className="text-secondary mb-3">
-            Les fourchettes ci-dessous reflètent les loyers affichés sur les portails immobiliers pour le secteur
-            Les Hôpitaux / Quartier des Hôpitaux à Casablanca. Les montants varient selon l&apos;état du bien,
-            l&apos;étage, la présence d&apos;un ascenseur, d&apos;un parking et l&apos;ameublement.
-          </p>
-          <div className="table-responsive">
-            <table className="table table-bordered align-middle mb-2">
-              <thead className="table-light">
-                <tr>
-                  <th>Type de bien</th>
-                  <th>Surface indicative</th>
-                  <th>Fourchette observée</th>
-                  <th>Sources relevées</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {RENT_RANGES.map((row) => (
-                  <tr key={row.type}>
-                    <td className="fw-semibold text-dark">{row.type}</td>
-                    <td className="text-secondary">{row.surface}</td>
-                    <td className="fw-bold text-success">{row.range}</td>
-                    <td className="small text-secondary">{row.source}</td>
-                    <td className="small text-muted">{row.date}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="small text-muted mb-0">
-            Note : les charges de syndic (souvent autour de 200 à 350 DH/mois selon les résidences avec ascenseur ou
-            gardiennage) peuvent s&apos;ajouter au loyer mensuel.
-          </p>
-        </section>
-
-        {/* Section 3 : Où trouver un appartement */}
-        <section id="trouver-appartement" className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-          <h2 className="fs-4 fw-bold text-dark mb-3">
-            Où trouver un appartement à louer aux Hôpitaux près du CHU Ibn Rochd ?
-          </h2>
-          <p className="text-secondary mb-3">
-            Pour trouver rapidement un logement disponible dans le quartier, trois voies complémentaires permettent de
-            couvrir l&apos;ensemble du marché local :
-          </p>
-          <div className="row g-3 mb-3">
-            {PORTALS.map((p) => (
-              <div key={p.name} className="col-md-6">
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="d-block p-3 border rounded-3 text-decoration-none bg-light h-100"
-                >
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <span className="fw-bold text-dark">{p.name}</span>
-                    <ExternalLink size={15} className="text-secondary" />
-                  </div>
-                  <p className="small text-secondary mb-0">{p.desc}</p>
-                </a>
-              </div>
-            ))}
-          </div>
-          <p className="small text-secondary mb-0">
-            En complément des portails, les agences immobilières installées sur place et les contacts directs via les
-            conciergeries d&apos;immeubles permettent souvent d&apos;accéder à des appartements qui viennent d&apos;être
-            libérés avant leur mise en ligne.
-          </p>
-        </section>
-
-        {/* Section 4 : Agences du quartier (données dynamiques API) */}
-        {agencies.length > 0 && (
-          <section id="agences-quartier" className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <h2 className="fs-4 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                <Building2 size={22} className="text-warning" />
-                Agences immobilières du quartier des Hôpitaux
-              </h2>
-              <Link href="/quartier-des-hopitaux/agences-immobilieres" className="small fw-semibold text-decoration-none">
-                Toutes les agences →
-              </Link>
-            </div>
-            <p className="text-secondary small mb-3">
-              Notre annuaire référence les agences immobilières du Quartier des Hôpitaux autour du CHU Ibn Rochd :
-            </p>
-            <div className="row g-3">
-              {agencies.map((ag) => (
-                <div key={ag.id} className="col-md-6">
-                  <div className="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <h3 className="fs-6 fw-bold text-dark mb-1">
-                        <Link href={`/fiche/${ag.slug}`} className="text-dark text-decoration-none">
-                          {ag.name}
-                        </Link>
-                      </h3>
-                      <p className="small text-secondary mb-2 d-flex align-items-start gap-1">
-                        <MapPin size={14} className="mt-1 flex-shrink-0 text-muted" />
-                        <span>{ag.address}</span>
-                      </p>
-                    </div>
-                    <div className="d-flex justify-content-between align-items-center pt-2 border-top">
-                      <span className="small text-muted">{ag.quartier || 'Quartier des Hôpitaux'}</span>
-                      <Link href={`/fiche/${ag.slug}`} className="btn btn-sm btn-warning fw-semibold text-dark">
-                        Voir la fiche
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Section 5 : Studio, 1, 2 ou 3 chambres */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-          <h2 className="fs-4 fw-bold text-dark mb-3">Studio, 1, 2 ou 3 chambres : quel appartement choisir ?</h2>
-          <div className="row g-3">
-            <div className="col-md-6">
-              <h3 className="fs-6 fw-bold text-dark mb-2">Studio à louer aux Hôpitaux</h3>
-              <p className="small text-secondary mb-0">
-                Idéal pour les étudiants de la Faculté de Médecine et de Pharmacie (FMPC), les internes ou les jeunes
-                actifs souhaitant rejoindre le tramway à pied. Les studios proches du boulevard Abdelmoumen partent vite
-                entre septembre et novembre : prévoyez un dossier prêt le jour de la visite.
-              </p>
-            </div>
-            <div className="col-md-6">
-              <h3 className="fs-6 fw-bold text-dark mb-2">Appartement meublé ou vide ?</h3>
-              <p className="small text-secondary mb-2">
-                Un logement vide convient aux baux de longue durée (1 an et plus) et offre le meilleur rapport surface/loyer.
-                Pour un séjour médical, un stage hospitalier ou une installation temporaire, privilégiez un logement équipé.
-              </p>
-              <Link href="/quartier-des-hopitaux/appartements-meubles" className="small fw-semibold text-decoration-none">
-                Consulter les appartements meublés du quartier →
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 6 : Que recouvre Les Hôpitaux */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-          <h2 className="fs-4 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-            <Compass size={22} className="text-warning" />
-            Que recouvre « Les Hôpitaux » ? Rues et repères
-          </h2>
-          <p className="text-secondary mb-2">
-            Dans les annonces immobilières à Casablanca, l&apos;appellation <strong>« Les Hôpitaux »</strong> ou{' '}
-            <strong>« Quartier des Hôpitaux »</strong> désigne la zone centrale située autour du CHU Ibn Rochd et de la
-            Faculté de Médecine. Les rues les plus citées incluent la rue Lavoisier, la rue Mouaffak Eddine, la rue
-            d&apos;Alger et les artères donnant sur le boulevard Abdelmoumen et le boulevard du 2 Mars.
-          </p>
-          <p className="text-secondary mb-0">
-            Certaines plateformes regroupent les biens limitrophes sous « 2 Mars – Les Hôpitaux » ou « Derb Sultan » :
-            vérifiez toujours la rue exacte sur la carte avant de vous déplacer pour une visite.
-          </p>
-        </section>
-
-        {/* Section 7 : Vivre aux Hôpitaux */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-          <h2 className="fs-4 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-            <Stethoscope size={22} className="text-warning" />
-            Vivre aux Hôpitaux : santé, études, transports
-          </h2>
-          <div className="row g-3">
-            <div className="col-md-4">
-              <h3 className="fs-6 fw-bold text-dark mb-1">Cliniques et pharmacies de garde</h3>
-              <p className="small text-secondary mb-2">
-                Le secteur concentre cliniques pluridisciplinaires, cabinets médicaux, laboratoires d&apos;analyses et
-                officines de garde accessibles 24h/24.
-              </p>
-              <Link href="/pharmacies-de-garde" className="small fw-semibold text-decoration-none">
-                Pharmacies de garde →
-              </Link>
-            </div>
-            <div className="col-md-4">
-              <h3 className="fs-6 fw-bold text-dark mb-1">Facultés et campus (FMPC)</h3>
-              <p className="small text-secondary mb-2">
-                La Faculté de Médecine et de Pharmacie de Casablanca (FMPC) et la Faculté de Médecine Dentaire attirent
-                chaque année plusieurs milliers d&apos;étudiants et résidents.
-              </p>
-              <Link href="/fiche/faculte-de-medecine-et-de-pharmacie-de-casablanca-fmpc" className="small fw-semibold text-decoration-none">
-                Fiche FMPC →
-              </Link>
-            </div>
-            <div className="col-md-4">
-              <h3 className="fs-6 fw-bold text-dark mb-1">Tramway et axes majeurs</h3>
-              <p className="small text-secondary mb-0">
-                Le quartier est desservi par le tramway (axe boulevard Abdelmoumen) et relié directement à Maârif,
-                Gauthier et au centre-ville, tout en restant à quelques minutes des grands axes routiers.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 8 : 5 vérifications avant de louer */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-          <h2 className="fs-4 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-            <FileCheck2 size={22} className="text-warning" />
-            5 vérifications avant de louer un appartement
-          </h2>
-          <div className="row g-3">
-            <div className="col-md-6">
-              <h3 className="fs-6 fw-bold text-dark mb-1">1. Visite physique et environnement</h3>
-              <p className="small text-secondary mb-0">
-                Testez la pression d&apos;eau, l&apos;isolation phonique (boulevards passants), la luminosité et le
-                fonctionnement de l&apos;ascenseur aux heures de pointe.
-              </p>
-            </div>
-            <div className="col-md-6">
-              <h3 className="fs-6 fw-bold text-dark mb-1">2. Charges de copropriété et syndic</h3>
-              <p className="small text-secondary mb-0">
-                Confirmez par écrit si les frais mensuels de syndic, l&apos;eau et le gardiennage sont inclus dans le
-                loyer ou facturés en supplément.
-              </p>
-            </div>
-            <div className="col-md-6">
-              <h3 className="fs-6 fw-bold text-dark mb-1">3. État des lieux détaillé</h3>
-              <p className="small text-secondary mb-0">
-                Rédigez un état des lieux daté et photographié à l&apos;entrée (peinture, menuiserie, sanitaires,
-                compteurs d&apos;eau et d&apos;électricité) pour protéger votre caution à la sortie.
-              </p>
-            </div>
-            <div className="col-md-6">
-              <h3 className="fs-6 fw-bold text-dark mb-1">4. Contrat de bail et caution</h3>
-              <p className="small text-secondary mb-0">
-                Exigez un contrat écrit légalisé précisant l&apos;identité du bailleur, la durée, le montant du dépôt de
-                garantie et les modalités de préavis avant tout versement.
-              </p>
-            </div>
-            <div className="col-12">
-              <h3 className="fs-6 fw-bold text-dark mb-1">5. Paiement traçable et quittances</h3>
-              <p className="small text-secondary mb-0">
-                Privilégiez un virement bancaire ou exigez systématiquement une quittance signée à chaque règlement de
-                loyer et lors de la remise de la caution.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 9 : FAQ visible (alignée 100% avec FAQPage JSON-LD) */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-          <h2 className="fs-4 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-            <HelpCircle size={22} className="text-warning" />
-            Questions fréquentes sur la location aux Hôpitaux
-          </h2>
-          <div className="d-flex flex-column gap-3">
-            {FAQ_ITEMS.map((item) => (
-              <div key={item.q} className="border-bottom pb-3">
-                <h3 className="fs-6 fw-bold text-dark mb-1">{item.q}</h3>
-                <p className="small text-secondary mb-0" style={{ lineHeight: 1.6 }}>{item.a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 10 : Sources et méthode */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-          <h2 className="fs-5 fw-bold text-dark mb-2 d-flex align-items-center gap-2">
-            <BookOpen size={20} className="text-warning" />
-            Sources et méthode
-          </h2>
-          <p className="small text-secondary mb-0" style={{ lineHeight: 1.65 }}>
-            Les fourchettes de loyers présentées sur cette page ont été relevées le <strong>16 décembre 2026</strong>{' '}
-            à partir des annonces publiques et indices affichés sur FeenWay, AlerteImmo, Alaqar, Sakanly, Marocgest,
-            Housing.place, Trovit et Neximo pour la zone Les Hôpitaux / Quartier des Hôpitaux (Casablanca). Elles
-            constituent un repère indicatif et ne remplacent pas un devis ou un bail signé avec le propriétaire ou
-            l&apos;agence.
-          </p>
-        </section>
-
-        {/* Section 11 : CTA Pro */}
-        <section className="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h2 className="fs-5 fw-bold mb-1">Vous êtes agence ou propriétaire aux Hôpitaux ?</h2>
-              <p className="small text-white-50 mb-0">
-                Référencez votre agence immobilière ou vos services dans l&apos;annuaire du Quartier des Hôpitaux.
-              </p>
-            </div>
-            <div className="d-flex flex-wrap gap-2">
-              <Link href="/espace-pro/annoncer" className="btn btn-warning fw-semibold text-dark">
-                Annoncer sur l&apos;annuaire
-              </Link>
-              <Link href="/ajouter-fiche" className="btn btn-outline-light fw-semibold">
-                Ajouter une fiche
-              </Link>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
+      <ListingResults
+        activiteLabel="Appartements à louer"
+        totalCount={totalFiltered}
+        listings={paginatedListings}
+        categorySlug="agences-immobilieres"
+        currentPage={currentPage}
+        totalPages={totalPages}
+        customH1="Appartements à louer aux Hôpitaux, Casablanca"
+        topIntro={topIntroElement}
+        breadcrumbs={[
+          { label: 'Accueil', href: '/' },
+          { label: 'Quartier des Hôpitaux', href: '/annuaire' },
+          { label: 'Appartements à louer' },
+        ]}
+        promoBanner={{
+          titre: 'Vous êtes agence immobilière ou propriétaire aux Hôpitaux ?',
+          sousTitre: 'Référencez votre agence dans notre annuaire local autour du CHU Ibn Rochd.',
+          lien: '/offres-professionnels',
+          boutonTexte: 'Valoriser ma fiche Pro',
+          visible: true,
+        }}
+        seoText={seoBottomBlock}
+      />
+    </>
   );
 }
