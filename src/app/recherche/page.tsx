@@ -2,8 +2,9 @@
 // Résultats de recherche unifiés avec searchListings et ListingResults (style Telecontact.ma)
 
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ListingResults } from '@/components/listings/ListingResults';
-import { sanitizeSearchParam } from '@/lib/slug';
+import { sanitizeSearchParam, normalizeSearchText } from '@/lib/slug';
 import { searchListings } from '@/lib/listingSearch';
 import { isOpenNow } from '@/lib/isOpenNow';
 import { getMapsLink } from '@/lib/maps';
@@ -58,6 +59,21 @@ export default async function RecherchePage({ searchParams }: Props) {
   });
 
   let rawList = searchResult.listings;
+  const normQ = normalizeSearchText(q);
+  const isRentalQuery =
+    normQ.includes('appartement') ||
+    normQ.includes('louer') ||
+    normQ.includes('location') ||
+    normQ.includes('loyer') ||
+    normQ.includes('studio');
+
+  if (isRentalQuery && rawList.length === 0) {
+    const [agRes, meubRes] = await Promise.all([
+      searchListings({ slug: 'agences-immobilieres', tri, verifieOnly: verifie, limit: 20 }),
+      searchListings({ slug: 'appartements-meubles', tri, verifieOnly: verifie, limit: 20 }),
+    ]);
+    rawList = [...agRes.listings, ...meubRes.listings];
+  }
 
   // Filtres actifs
   if (ouvert) {
@@ -123,6 +139,24 @@ export default async function RecherchePage({ searchParams }: Props) {
         categorySlug={categorieSlug}
         currentPage={currentPage}
         totalPages={totalPages}
+        topIntro={
+          isRentalQuery ? (
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div>
+                <h2 className="fs-6 fw-bold text-dark mb-1">
+                  Appartements à louer aux Hôpitaux, Casablanca (Guide &amp; Loyers 2026)
+                </h2>
+                <p className="small text-secondary mb-0">
+                  Consultez les fourchettes de loyers observées (studio, 1 à 3 chambres), les agences du quartier et
+                  les conseils avant de louer près du CHU Ibn Rochd.
+                </p>
+              </div>
+              <Link href="/quartier-des-hopitaux/appartements-a-louer" className="btn btn-warning fw-semibold text-dark">
+                Voir le guide complet →
+              </Link>
+            </div>
+          ) : undefined
+        }
         breadcrumbs={[
           { label: 'Accueil', href: '/' },
           { label: 'Recherche' },
