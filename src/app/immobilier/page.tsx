@@ -10,7 +10,10 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Immobilier – Quartier des Hôpitaux Casablanca',
-  description: 'Appartements à louer ou à vendre, studios meublés et cabinets médicaux au Quartier des Hôpitaux à Casablanca.',
+  description: 'Cabinets médicaux, locaux professionnels, agences immobilières et logements au Quartier des Hôpitaux à Casablanca.',
+  alternates: {
+    canonical: 'https://quartierdeshopitaux.ma/immobilier',
+  },
 };
 
 interface Props {
@@ -61,6 +64,15 @@ export default async function ImmobilierPage({ searchParams }: Props) {
       </div>
 
       <div className="container py-4">
+        <div className="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 border-0 shadow-sm">
+          <div>
+            <strong>Guide loyers 2026 :</strong> consultez les fourchettes de prix et les agences pour les appartements aux Hôpitaux.
+          </div>
+          <Link href="/quartier-des-hopitaux/appartements-a-louer" className="btn btn-dark btn-sm fw-semibold">
+            Voir le guide appartements à louer →
+          </Link>
+        </div>
+
         {/* LIENS PARTENAIRES EXTERNES */}
         <div className="card mb-4 border rounded-3 shadow-sm bg-white">
           <div className="card-body p-4">
