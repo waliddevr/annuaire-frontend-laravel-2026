@@ -1,20 +1,20 @@
 # Rapport d'Audit SEO Technique & Données Réelles — Quartier des Hôpitaux (`https://quartierdeshopitaux.ma`)
 
-Date : 2026-12-09  
+Date : 2026-12-17  
 Branche : `seo/audit-2026-12-09`  
-Période GSC analysée : `2026-11-09` → `2026-12-06`
+Période GSC analysée : `2026-11-17` → `2026-12-14`
 
 ---
 
 ## 1. Résumé des performances (Google Search Console & GA4)
 
 - **Google Search Console (`https://quartierdeshopitaux.ma/`)** : **Connecté (`OK`)**
-  - **Clics (requêtes)** : `3` (total pages : `10+` sur les principales URLs)
-  - **Impressions** : `1 074`
-  - **Position moyenne** : `24,3`
-  - **CTR moyen** : `0,35 %`
-  - **Sitemap (`https://quartierdeshopitaux.ma/sitemap.xml`)** : `0` erreur, `0` avertissement (dernier téléchargement : `2026-12-07`)
-  - **Inspection d'URL** : **`6/9` indexées (`PASS`)** (`/`, `/annuaire`, `/pharmacies-de-garde`, `/offres-professionnels`, `/blog`, `/bourse-de-casablanca`) ; **`3/9` `NEUTRAL` (`URL is unknown to Google`)** (`/contact`, `/meteo`, `/horaires-prieres`).
+  - **Clics (total global site)** : `50`
+  - **Impressions (total global site)** : `7 618`
+  - **Position moyenne globale** : `11,8`
+  - **CTR global** : `0,66 %`
+  - **Sitemap (`https://quartierdeshopitaux.ma/sitemap.xml`)** : `0` erreur, `0` avertissement
+  - **Inspection d'URL** : **`24/27` indexées (`PASS`, `HTTP 200`)** ; **`3/27` `NEUTRAL` (`URL is unknown to Google`)** (`/contact`, `/meteo`, `/horaires-prieres` — déjà présentes dans `sitemap.xml`).
 - **Google Analytics 4** : **Non collecté (`GA4_PROPERTY_ID` absent de `.env.local`)**.
 
 ### Top requêtes & pages à fort potentiel (positions 5 à 20, faible CTR)

@@ -164,6 +164,7 @@ export function Footer() {
                 */}
                 <li><Link href="/agenda" className="yp-footer-link">Agenda & Colloques médicaux</Link></li>
                 <li><Link href="/actualites" className="yp-footer-link">Actualités du quartier</Link></li>
+                <li><Link href="/quartier-des-hopitaux/appartements-a-louer" className="yp-footer-link">Appartements à louer aux Hôpitaux</Link></li>
                 <li><Link href="/heure-maroc" className="yp-footer-link">🕐 Heure au Maroc</Link></li>
                 <li><Link href="/meteo" className="yp-footer-link">🌤️ Météo Casablanca</Link></li>
                 <li><Link href="/horaires-prieres" className="yp-footer-link">🕌 Horaires de prières</Link></li>
