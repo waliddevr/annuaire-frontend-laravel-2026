@@ -171,10 +171,10 @@ export const BLOG_ARTICLES: Record<string, BlogArticle> = {
 
   'pages-jaunes-maroc': {
     slug: 'pages-jaunes-maroc',
-    title: 'Pages Jaunes Maroc : Comment Trouver un Professionnel ou une Entreprise ?',
+    title: 'Pages Jaunes Maroc & Casablanca : Annuaire Pro Gratuit',
     h1: 'Pages Jaunes Maroc : guide pour trouver un professionnel ou inscrire son entreprise',
     metaDescription:
-      'Tout savoir sur les Pages Jaunes au Maroc : recherche de professionnels, annuaire médical, inscription entreprise et alternatives modernes par quartier.',
+      'Recherchez médecins, entreprises et services comme sur les Pages Jaunes au Maroc. Annuaire local gratuit à Casablanca avec adresses et numéros directs.',
     primaryKeyword: 'pages jaunes maroc',
     secondaryKeywords: [
       'page jaune maroc',

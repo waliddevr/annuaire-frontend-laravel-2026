@@ -10,10 +10,12 @@ import { Pill, Phone, MapPin, Clock, ShieldAlert, ArrowRight, AlertTriangle } fr
 export const revalidate = 180;
 
 export const metadata: Metadata = {
-  title: `Pharmacies de Garde – Quartier des Hôpitaux, Casablanca | ${SITE.name}`,
+  title: {
+    absolute: 'Pharmacies de Garde Casablanca — Quartier des Hôpitaux',
+  },
   description:
-    'Consultez la liste des pharmacies de garde ouvertes de nuit, les dimanches et jours fériés au Quartier des Hôpitaux, Casablanca. Coordonnées vérifiées.',
-  alternates: { canonical: '/pharmacies-de-garde' },
+    'Pharmacies de garde ouvertes de nuit, dimanches et jours fériés au Quartier des Hôpitaux à Casablanca. Adresses, téléphones et itinéraires.',
+  alternates: { canonical: 'https://quartierdeshopitaux.ma/pharmacies-de-garde' },
 };
 
 function formatDate(iso: string) {
@@ -29,8 +31,43 @@ export default async function PharmaciesDeGardeIndexPage() {
   const all = await getPharmaciesGarde();
   const gardes = all.filter(isCurrentlyActive);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Accueil', item: 'https://quartierdeshopitaux.ma/' },
+          { '@type': 'ListItem', position: 2, name: 'Pharmacies de garde', item: 'https://quartierdeshopitaux.ma/pharmacies-de-garde' },
+        ],
+      },
+      ...gardes.map((g) => ({
+        '@type': 'Pharmacy',
+        name: g.name,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: g.address,
+          addressLocality: g.city || 'Casablanca',
+          addressCountry: 'MA',
+        },
+        ...(g.phone ? { telephone: g.phone } : {}),
+        openingHoursSpecification: {
+          '@type': 'OpeningHoursSpecification',
+          validFrom: g.date_debut.slice(0, 10),
+          validThrough: g.date_fin.slice(0, 10),
+          opens: '20:00',
+          closes: '08:00',
+        },
+      })),
+    ],
+  };
+
   return (
     <div className="bg-light min-vh-100 py-5">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       <div className="container-xl" style={{ maxWidth: 960 }}>
 
         {/* EN-TÊTE */}

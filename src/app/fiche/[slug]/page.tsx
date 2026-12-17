@@ -44,9 +44,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!listing) return { title: 'Fiche introuvable' };
 
   const activiteOuSpecialite = listing.specialite || listing.categorie?.nom || 'Professionnel';
-  const shortDesc = listing.description?.slice(0, 110) || 'Coordonnées certifiées et informations détaillées';
+  const shortDesc = listing.description?.slice(0, 110) || 'Coordonnées et informations détaillées';
   const candidateTitle = `${listing.nom} — ${activiteOuSpecialite}, Casablanca`;
-  const seoTitle = candidateTitle.length <= 62 ? candidateTitle : `${listing.nom} | Casablanca`;
+  const seoTitle =
+    listing.slug === 'faculte-de-medecine-et-de-pharmacie-de-casablanca-fmpc'
+      ? 'FMPC Casablanca : Adresse, Contact & Accès'
+      : candidateTitle.length <= 60
+        ? candidateTitle
+        : listing.nom.length <= 46
+          ? `${listing.nom} | Casablanca`
+          : `${listing.nom.slice(0, 45).trim()}… | Casablanca`;
 
   return {
     title: {
